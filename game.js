@@ -80,7 +80,7 @@ function spawnFood() {
             y: Math.floor(Math.random() * CONFIG.gridSize)
         };
     } while (gameState.snake.some(segment => segment.x === newFood.x && segment.y === newFood.y));
-    
+
     gameState.food = newFood;
 }
 
@@ -91,47 +91,47 @@ function startGame() {
     gameState.isRunning = true;
     gameOverlay.classList.add('hidden');
     gameOverOverlay.classList.add('hidden');
-    
+
     if (gameState.gameLoop) {
         clearInterval(gameState.gameLoop);
     }
-    
+
     gameState.gameLoop = setInterval(gameUpdate, CONFIG.speeds[gameState.difficulty]);
 }
 
 // Game Update Loop
 function gameUpdate() {
     if (!gameState.isRunning || gameState.isPaused) return;
-    
+
     // Update direction
     gameState.direction = { ...gameState.nextDirection };
-    
+
     // Calculate new head position
     const head = { ...gameState.snake[0] };
     head.x += gameState.direction.x;
     head.y += gameState.direction.y;
-    
-    // Check wall collision
-    if (head.x < 0 || head.x >= CONFIG.gridSize || head.y < 0 || head.y >= CONFIG.gridSize) {
-        gameOver();
-        return;
-    }
-    
+
+    // Wrap around walls instead of game over
+    if (head.x < 0) head.x = CONFIG.gridSize - 1;
+    if (head.x >= CONFIG.gridSize) head.x = 0;
+    if (head.y < 0) head.y = CONFIG.gridSize - 1;
+    if (head.y >= CONFIG.gridSize) head.y = 0;
+
     // Check self collision
     if (gameState.snake.some(segment => segment.x === head.x && segment.y === head.y)) {
         gameOver();
         return;
     }
-    
+
     // Add new head
     gameState.snake.unshift(head);
-    
+
     // Check food collision
     if (head.x === gameState.food.x && head.y === gameState.food.y) {
         gameState.score += 10;
         currentScoreEl.textContent = gameState.score;
         spawnFood();
-        
+
         // Add visual feedback
         currentScoreEl.style.transform = 'scale(1.2)';
         setTimeout(() => {
@@ -141,7 +141,7 @@ function gameUpdate() {
         // Remove tail if no food eaten
         gameState.snake.pop();
     }
-    
+
     draw();
 }
 
@@ -150,7 +150,7 @@ function draw() {
     // Clear canvas
     ctx.fillStyle = '#050816';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
+
     // Draw grid (subtle)
     ctx.strokeStyle = 'rgba(0, 255, 136, 0.05)';
     ctx.lineWidth = 1;
@@ -159,17 +159,17 @@ function draw() {
         ctx.moveTo(i * CONFIG.tileSize, 0);
         ctx.lineTo(i * CONFIG.tileSize, canvas.height);
         ctx.stroke();
-        
+
         ctx.beginPath();
         ctx.moveTo(0, i * CONFIG.tileSize);
         ctx.lineTo(canvas.width, i * CONFIG.tileSize);
         ctx.stroke();
     }
-    
+
     // Draw food with glow effect
     const foodX = gameState.food.x * CONFIG.tileSize;
     const foodY = gameState.food.y * CONFIG.tileSize;
-    
+
     // Glow
     const gradient = ctx.createRadialGradient(
         foodX + CONFIG.tileSize / 2,
@@ -183,7 +183,7 @@ function draw() {
     gradient.addColorStop(1, 'rgba(255, 0, 102, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(foodX - 5, foodY - 5, CONFIG.tileSize + 10, CONFIG.tileSize + 10);
-    
+
     // Food
     ctx.fillStyle = '#ff0066';
     ctx.shadowBlur = 15;
@@ -198,12 +198,12 @@ function draw() {
     );
     ctx.fill();
     ctx.shadowBlur = 0;
-    
+
     // Draw snake
     gameState.snake.forEach((segment, index) => {
         const x = segment.x * CONFIG.tileSize;
         const y = segment.y * CONFIG.tileSize;
-        
+
         // Snake gradient
         const snakeGradient = ctx.createLinearGradient(x, y, x + CONFIG.tileSize, y + CONFIG.tileSize);
         if (index === 0) {
@@ -216,24 +216,24 @@ function draw() {
             snakeGradient.addColorStop(0, `rgba(0, 255, 136, ${opacity})`);
             snakeGradient.addColorStop(1, `rgba(0, 204, 255, ${opacity})`);
         }
-        
+
         ctx.fillStyle = snakeGradient;
         ctx.shadowBlur = 10;
         ctx.shadowColor = '#00ff88';
-        
+
         // Rounded rectangle for snake segments
         const radius = 4;
         ctx.beginPath();
         ctx.roundRect(x + 1, y + 1, CONFIG.tileSize - 2, CONFIG.tileSize - 2, radius);
         ctx.fill();
-        
+
         // Head eyes
         if (index === 0) {
             ctx.fillStyle = '#0a0e27';
             ctx.shadowBlur = 0;
             const eyeSize = 3;
             const eyeOffset = 6;
-            
+
             if (gameState.direction.x === 1) { // Right
                 ctx.fillRect(x + CONFIG.tileSize - eyeOffset, y + 5, eyeSize, eyeSize);
                 ctx.fillRect(x + CONFIG.tileSize - eyeOffset, y + CONFIG.tileSize - 8, eyeSize, eyeSize);
@@ -249,7 +249,7 @@ function draw() {
             }
         }
     });
-    
+
     ctx.shadowBlur = 0;
 }
 
@@ -270,19 +270,22 @@ function togglePause() {
 
 // Keyboard Controls
 document.addEventListener('keydown', (e) => {
-    if (!gameState.isRunning) return;
-    
     const key = e.key.toLowerCase();
-    
-    // Pause
+
+    // Spacebar to start game or pause
     if (key === ' ') {
         e.preventDefault();
-        togglePause();
+        if (!gameState.isRunning) {
+            startGame();
+        } else {
+            togglePause();
+        }
         return;
     }
-    
+
+    if (!gameState.isRunning) return;
     if (gameState.isPaused) return;
-    
+
     // Direction controls
     const directionMap = {
         'arrowup': { x: 0, y: -1 },
@@ -294,9 +297,9 @@ document.addEventListener('keydown', (e) => {
         'arrowright': { x: 1, y: 0 },
         'd': { x: 1, y: 0 }
     };
-    
+
     const newDirection = directionMap[key];
-    
+
     if (newDirection) {
         e.preventDefault();
         // Prevent 180-degree turns
