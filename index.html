@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Classic Snake Game - A modern take on the timeless arcade classic. Play now!">
+    <title>Snake Game - Classic Arcade Fun</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">
+                <span class="title-icon">🐍</span>
+                SNAKE GAME
+            </h1>
+            <div class="score-board">
+                <div class="score-item">
+                    <span class="score-label">Score</span>
+                    <span class="score-value" id="current-score">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">High Score</span>
+                    <span class="score-value" id="high-score">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-wrapper">
+            <canvas id="game-canvas" width="400" height="400"></canvas>
+            <div class="game-overlay" id="game-overlay">
+                <div class="overlay-content">
+                    <h2 class="overlay-title">Ready to Play?</h2>
+                    <p class="overlay-text">Use arrow keys or WASD to control the snake</p>
+                    <button class="btn-start" id="start-btn">Start Game</button>
+                </div>
+            </div>
+            <div class="game-overlay hidden" id="game-over-overlay">
+                <div class="overlay-content">
+                    <h2 class="overlay-title game-over-title">Game Over!</h2>
+                    <p class="overlay-text">Your Score: <span id="final-score">0</span></p>
+                    <button class="btn-start" id="restart-btn">Play Again</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-info">
+            <div class="control-item">
+                <kbd>↑</kbd>
+                <kbd>←</kbd>
+                <kbd>↓</kbd>
+                <kbd>→</kbd>
+                <span>Arrow Keys</span>
+            </div>
+            <div class="control-divider">or</div>
+            <div class="control-item">
+                <kbd>W</kbd>
+                <kbd>A</kbd>
+                <kbd>S</kbd>
+                <kbd>D</kbd>
+                <span>WASD</span>
+            </div>
+            <div class="control-divider">•</div>
+            <div class="control-item">
+                <kbd>Space</kbd>
+                <span>Pause</span>
+            </div>
+        </div>
+
+        <div class="settings">
+            <div class="setting-item">
+                <label for="difficulty">Difficulty:</label>
+                <select id="difficulty" class="difficulty-select">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                    <option value="extreme">Extreme</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
